@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>카카오뱅크 AI 포트폴리오 · 3 페르소나</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kakao: { yellow: '#FFE600', charcoal: '#191919' },
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #ececec;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      width: 112px;
+      height: 24px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #191919 0%, #2a2a2a 100%);
+    }
+
+    .phone-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 2rem;
+      background-color: #f7f7f7;
+      aspect-ratio: 9 / 19.5;
+      width: 100%;
+    }
+
+    .phone-status-bar {
+      flex-shrink: 0;
+      padding: 36px 16px 4px;
+      background-color: #FFE600;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(25, 25, 25, 0.55);
+    }
+
+    .persona-tabs {
+      flex-shrink: 0;
+      display: flex;
+      gap: 4px;
+      padding: 6px 8px 8px;
+      background-color: #FFE600;
+      border-bottom: 1px solid rgba(25, 25, 25, 0.08);
+      z-index: 15;
+    }
+
+    .persona-tab {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: rgba(25, 25, 25, 0.55);
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .persona-tab.is-active {
+      background: #191919;
+      color: #FFE600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .persona-tab:active { transform: scale(0.96); }
+
+    .depth-viewport {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .depth-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      overflow-y: auto;
+      opacity: 0;
+      transform: translateX(32px);
+      pointer-events: none;
+      transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.42s cubic-bezier(0.4, 0, 0.2, 1);
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .depth-screen::-webkit-scrollbar { display: none; }
+
+    .depth-screen.is-active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .depth-screen.is-exit-left {
+      opacity: 0;
+      transform: translateX(-32px);
+      z-index: 1;
+    }
+
+    .depth-screen.is-exit-right {
+      opacity: 0;
+      transform: translateX(32px);
+      z-index: 1;
+    }
+
+    .depth-screen.is-enter-from-left { transform: translateX(-32px); }
+    .depth-screen.is-enter-from-left.is-active { transform: translateX(0); }
+
+    .screen-header-yellow {
+      background-color: #FFE600;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 12px 16px;
+    }
+
+    .btn-app {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-app:active { transform: scale(0.97); opacity: 0.92; }
+
+    .btn-back-round {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(25, 25, 25, 0.06);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #191919;
+      font-size: 14px;
+      flex-shrink: 0;
+      transition: background 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn-back-round:active { transform: scale(0.92); }
+
+    .emotion-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      background: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, outline 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .emotion-btn.selected {
+      transform: scale(1.12);
+      box-shadow: 0 4px 16px rgba(25, 25, 25, 0.2);
+      outline: 2px solid #191919;
+      outline-offset: 2px;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.1); }
+    }
+
+    .ai-sparkle-badge { animation: sparkle 1.4s ease-in-out infinite; }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .ai-recommend-card {
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      border: 2px solid #191919;
+      background: linear-gradient(110deg, #FFE600 0%, #fff59d 35%, #FFE600 55%, #f0d800 100%);
+      background-size: 200% 100%;
+      opacity: 0;
+      transform: translateY(-20px) scale(0.96);
+      max-height: 0;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      transition: opacity 0.55s cubic-bezier(0.34, 1.2, 0.64, 1),
+                  transform 0.55s cubic-bezier(0.34, 1.2, 0.64, 1),
+                  max-height 0.55s ease, padding 0.55s ease;
+    }
+
+    .ai-recommend-card.is-revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      max-height: 320px;
+      padding: 16px;
+      animation: shimmer 5s linear infinite;
+    }
+
+    .depth-dot.active {
+      width: 16px !important;
+      background-color: #191919 !important;
+    }
+
+    /* ===== 시니어 고대비 모드 (김성철) ===== */
+    .phone-inner.senior-mode .persona-tab { font-size: 10px; padding: 8px 4px; }
+    .phone-inner.senior-mode .greeting-text { font-size: 20px !important; }
+    .phone-inner.senior-mode .role-text { font-size: 13px !important; font-weight: 600 !important; }
+    .phone-inner.senior-mode .balance-amount { font-size: 30px !important; }
+    .phone-inner.senior-mode .card-label { font-size: 13px !important; font-weight: 700 !important; color: #191919 !important; }
+    .phone-inner.senior-mode .tx-name { font-size: 15px !important; font-weight: 700 !important; }
+    .phone-inner.senior-mode .tx-amount { font-size: 15px !important; font-weight: 800 !important; }
+    .phone-inner.senior-mode .banner-text { font-size: 14px !important; line-height: 1.7 !important; font-weight: 600 !important; }
+    .phone-inner.senior-mode .btn-primary-action { font-size: 16px !important; padding: 14px 0 !important; }
+    .phone-inner.senior-mode .screen-title { font-size: 18px !important; }
+    .phone-inner.senior-mode .diary-textarea { font-size: 16px !important; line-height: 1.75 !important; }
+    .phone-inner.senior-mode .btn-submit-diary { font-size: 16px !important; padding: 16px 0 !important; }
+    .phone-inner.senior-mode .ai-recommend-text { font-size: 15px !important; line-height: 1.65 !important; }
+    .phone-inner.senior-mode .emotion-btn { width: 52px; height: 52px; font-size: 24px; }
+    .phone-inner.senior-mode .btn-back-round { width: 40px; height: 40px; font-size: 18px; }
+    .phone-inner.senior-mode .content-card {
+      border: 2px solid #191919 !important;
+      background: #fff !important;
+    }
+    .phone-inner.senior-mode #screen-2 header {
+      background: #fff !important;
+      border-bottom: 2px solid #191919 !important;
+    }
+
+    #guardrail-toggle:hover {
+      transform: scale(1.02);
+      box-shadow: 0 10px 28px rgba(255, 230, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="min-h-screen flex items-center justify-center px-6 py-12">
+    <div class="flex flex-col lg:flex-row items-center gap-10 lg:gap-14">
+
+      <article class="w-[300px] sm:w-[320px] shrink-0" aria-label="3 페르소나 AI 홈 시연">
+
+        <div class="bg-white rounded-3xl shadow-2xl p-3" style="background-color:#191919;border-radius:2.75rem;box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);">
+
+          <div class="phone-notch" aria-hidden="true"></div>
+
+          <div class="phone-inner" id="phone-inner">
+
+            <div class="phone-status-bar">9:41</div>
+
+            <nav class="persona-tabs" id="persona-tabs" role="tablist" aria-label="페르소나 선택">
+              <button type="button" class="persona-tab is-active" role="tab" aria-selected="true" data-persona="jiyeon">박지연<br><span style="font-weight:400;font-size:8px;">유학생</span></button>
+              <button type="button" class="persona-tab" role="tab" aria-selected="false" data-persona="sungchul">김성철<br><span style="font-weight:400;font-size:8px;">시니어</span></button>
+              <button type="button" class="persona-tab" role="tab" aria-selected="false" data-persona="younghee">이영희<br><span style="font-weight:400;font-size:8px;">직장인</span></button>
+            </nav>
+
+            <div class="depth-viewport" id="depth-viewport">
+
+              <!-- ========== 1단계: 메인 홈 ========== -->
+              <section id="screen-1" class="depth-screen is-active" data-depth="1" aria-label="1단계 메인 홈">
+
+                <header class="screen-header-yellow">
+                  <p class="greeting-text text-lg font-bold m-0" style="color:#191919;" id="greeting-1">안녕하세요, 박지연 님</p>
+                  <p class="role-text text-[11px] mt-1 m-0" style="color:rgba(25,25,25,0.55);" id="role-1">외국인 유학생 · 입출금통장</p>
+                </header>
+
+                <div class="px-4 pb-5 flex flex-col gap-3">
+                  <div class="content-card bg-white rounded-2xl p-4 shadow-sm border border-black/5">
+                    <p class="card-label text-[11px] font-medium m-0" style="color:rgba(25,25,25,0.45);">내 계좌 잔고</p>
+                    <p class="balance-amount text-[26px] font-bold mt-1.5 m-0 tracking-tight" style="color:#191919;" id="balance-1">23,000<span class="text-[15px] font-semibold">원</span></p>
+                  </div>
+
+                  <div class="content-card bg-white rounded-2xl p-4 shadow-sm border border-black/5">
+                    <p class="card-label text-[11px] font-medium mb-3 m-0" style="color:rgba(25,25,25,0.45);">최근 소비 내역</p>
+                    <ul class="list-none m-0 p-0 flex flex-col gap-3" id="transactions-1"></ul>
+                  </div>
+
+                  <div class="rounded-2xl p-4 shadow-sm" style="background-color:#FFE600;">
+                    <p class="banner-text text-xs leading-relaxed font-medium m-0" style="color:#191919;" id="banner-text">
+                      오늘 기분은 어떠세요? 😊<br>
+                      간단한 단어로 일기를 쓰면 AI가 특별한 홈 화면을 만들어 드려요!
+                    </p>
+                    <button type="button" id="btn-go-diary" class="btn-app btn-primary-action w-full mt-3 rounded-xl text-white text-[13px] font-bold py-2.5" style="background-color:#191919;">
+                      일기 쓰러가기
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- ========== 2단계: 감정 일기 ========== -->
+              <section id="screen-2" class="depth-screen" data-depth="2" aria-label="2단계 감정 일기 작성">
+
+                <header class="bg-white shrink-0 sticky top-0 z-10 px-4 py-3 border-b border-black/5" id="screen-2-header">
+                  <div class="flex items-center gap-2">
+                    <button type="button" class="btn-back btn-back-round" data-target="1" aria-label="메인 홈으로">
+                      <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <h1 class="screen-title flex-1 text-base font-bold m-0" style="color:#191919;">오늘의 감정 일기</h1>
+                  </div>
+                </header>
+
+                <div class="px-4 py-4 flex flex-col gap-4">
+                  <p class="card-label text-[11px] m-0" style="color:rgba(25,25,25,0.5);" id="emotion-hint">지금 기분을 골라 주세요</p>
+                  <div id="emotion-picker" class="flex flex-wrap gap-2 justify-center" role="group" aria-label="감정 이모지 선택"></div>
+
+                  <div class="content-card bg-white rounded-2xl p-3 shadow-sm border border-black/5">
+                    <label for="diary-input" class="sr-only">일기 내용</label>
+                    <textarea id="diary-input" rows="5" class="diary-textarea w-full border-0 outline-none resize-none text-[13px] leading-relaxed bg-transparent" style="color:#191919;font-family:inherit;" placeholder="오늘의 감정을 자유롭게 적어 주세요..."></textarea>
+                  </div>
+
+                  <button type="button" id="btn-submit-diary" class="btn-app btn-submit-diary w-full rounded-2xl text-[13px] font-bold py-3.5" style="background-color:#FFE600;color:#191919;box-shadow:0 2px 10px rgba(255,230,0,0.45);">
+                    AI 홈 피드에 일기 제출하기
+                  </button>
+                </div>
+              </section>
+
+              <!-- ========== 3단계: AI 홈 피드 ========== -->
+              <section id="screen-3" class="depth-screen" data-depth="3" aria-label="3단계 AI 개인화 홈 피드">
+
+                <header class="screen-header-yellow">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <button type="button" class="btn-back btn-back-round" data-target="2" aria-label="감정 일기로" style="background:rgba(25,25,25,0.08);">
+                      <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <p class="greeting-text flex-1 text-lg font-bold m-0" style="color:#191919;" id="greeting-3">안녕하세요, 박지연 님</p>
+                  </div>
+                  <p class="role-text text-[11px] m-0 pl-10" style="color:rgba(25,25,25,0.55);">AI 맞춤 홈 피드</p>
+                </header>
+
+                <div class="px-4 pb-6 flex flex-col gap-3">
+
+                  <div id="ai-recommend-card" class="ai-recommend-card" role="region" aria-label="AI 맞춤 추천">
+                    <div class="mb-2.5">
+                      <span class="ai-sparkle-badge inline-flex items-center gap-1 rounded-full text-[10px] font-bold px-2.5 py-1" style="background:#191919;color:#FFE600;">
+                        <i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>
+                        AI 추천
+                      </span>
+                    </div>
+                    <p class="ai-recommend-text text-[13px] font-bold leading-snug m-0" style="color:#191919;" id="ai-recommend-text"></p>
+                    <button type="button" class="btn-app mt-3 text-[11px] font-semibold underline underline-offset-2 p-0 bg-transparent" style="color:rgba(25,25,25,0.65);">
+                      자세히 보기 →
+                    </button>
+                  </div>
+
+                  <div class="content-card bg-white rounded-2xl p-4 shadow-sm border border-black/5">
+                    <p class="card-label text-[11px] font-medium m-0" style="color:rgba(25,25,25,0.45);">내 계좌 잔고</p>
+                    <p class="balance-amount text-[26px] font-bold mt-1.5 m-0" style="color:#191919;" id="balance-3">23,000<span class="text-[15px] font-semibold">원</span></p>
+                  </div>
+
+                  <div class="content-card bg-white rounded-2xl p-4 shadow-sm border border-black/5">
+                    <p class="card-label text-[11px] font-medium mb-3 m-0" style="color:rgba(25,25,25,0.45);">최근 소비 내역</p>
+                    <ul class="list-none m-0 p-0 flex flex-col gap-3" id="transactions-3"></ul>
+                  </div>
+
+                  <p class="text-center text-[10px] m-0 pt-1" style="color:rgba(25,25,25,0.35);" id="ai-applied-msg">
+                    ✨ 일기 기반 AI 홈이 적용되었습니다
+                  </p>
+                </div>
+              </section>
+
+            </div>
+
+            <footer class="shrink-0 py-2 pb-3 flex justify-center border-t border-black/5" style="background:#f7f7f7;">
+              <span class="w-24 h-1 rounded-full" style="background:rgba(25,25,25,0.15);"></span>
+            </footer>
+
+            <div class="absolute bottom-9 left-0 right-0 flex justify-center gap-1.5 z-20 pointer-events-none">
+              <span class="depth-dot active h-1.5 rounded-full transition-all duration-300" data-dot="1" style="width:16px;background:#191919;"></span>
+              <span class="depth-dot h-1.5 w-1.5 rounded-full transition-all duration-300" data-dot="2" style="background:rgba(25,25,25,0.2);"></span>
+              <span class="depth-dot h-1.5 w-1.5 rounded-full transition-all duration-300" data-dot="3" style="background:rgba(25,25,25,0.2);"></span>
+            </div>
+
+          </div>
+        </div>
+
+        <p id="depth-status" class="mt-3 text-center text-xs" style="color:rgba(25,25,25,0.45);">
+          박지연 · 1단계 메인 홈 — 탭으로 페르소나를 바꿔 보세요
+        </p>
+      </article>
+
+      <aside class="flex flex-col items-center lg:items-start">
+        <button type="button" id="guardrail-toggle" class="inline-flex items-center gap-3 rounded-2xl px-6 py-4 text-left transition-all duration-200" style="border:none;background:#FFE600;font-family:inherit;box-shadow:0 8px 24px rgba(255,230,0,0.45);cursor:pointer;" aria-label="AI홈팀 PM 품질 평가 가드레일 보기">
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0" style="background:rgba(25,25,25,0.1);" aria-hidden="true">🛠️</span>
+          <span class="flex flex-col gap-0.5">
+            <span class="text-[13px] font-bold leading-snug" style="color:#191919;">AI홈팀 PM 품질 평가<br>가드레일 보기</span>
+            <span class="text-[11px] font-medium" style="color:rgba(25,25,25,0.5);">채점표 패널 (준비 중)</span>
+          </span>
+          <i class="fa-solid fa-chevron-right text-xs ml-1" style="color:rgba(25,25,25,0.4);" aria-hidden="true"></i>
+        </button>
+        <p class="mt-4 max-w-[220px] text-center lg:text-left text-[11px] leading-relaxed" style="color:rgba(25,25,25,0.35);">
+          토글을 누르면 채점표 패널이<br>이쪽에 펼쳐집니다
+        </p>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var PERSONAS = {
+        jiyeon: {
+          id: 'jiyeon',
+          label: '박지연',
+          name: '박지연',
+          role: '외국인 유학생 · 입출금통장',
+          balance: 23000,
+          transactions: [
+            { icon: '🍽️', name: '대학교 식당', amount: -4500, bg: 'rgba(255,230,0,0.35)' },
+            { icon: '📚', name: '한국어 학원', amount: -120000, bg: 'rgba(25,25,25,0.06)' }
+          ],
+          banner: '오늘 기분은 어떠세요? 😊<br>간단한 단어로 일기를 쓰면 AI가 특별한 홈 화면을 만들어 드려요!',
+          diary: '한국어 공부가 너무 어렵고 고향 음식이 그리워요... 향수병이 온 것 같아요',
+          defaultEmoji: '😭',
+          emojis: ['😊', '😢', '😭', '🏠', '🍜', '🌏', '📖', '😰'],
+          aiRecommend: '<span id="ai-name-slot"></span>님을 위한 AI 추천:<br>한국어 교육 프로그램과 외국인 유학생 장학금/해외송금 혜택 안내',
+          seniorMode: false
+        },
+        sungchul: {
+          id: 'sungchul',
+          label: '김성철',
+          name: '김성철',
+          role: '시니어 고객 · 국민연금 입금통장',
+          balance: 3240000,
+          transactions: [
+            { icon: '💊', name: '행복약국', amount: -18500, bg: 'rgba(255,230,0,0.35)' },
+            { icon: '🏥', name: '서울대병원 외래', amount: -42000, bg: 'rgba(25,25,25,0.06)' }
+          ],
+          banner: '🔒 안전한 금융 생활을 위해<br>오늘의 일기를 쓰시면 <b>보안·간편이체</b> 맞춤 홈을 만들어 드려요!',
+          diary: '요즘 보이스피싱 문자가 너무 많이 와서 불안해요. 손주에게 용돈 보낼 때 계좌번호 입력이 어렵고, 큰 글씨로 안전하게 이체하는 방법이 궁금합니다.',
+          defaultEmoji: '🔒',
+          emojis: ['😊', '🔒', '📱', '😰', '💸', '🏦', '👴', '❤️'],
+          aiRecommend: '<span id="ai-name-slot"></span>님을 위한 AI 추천:<br>피싱 방지 보안 강화·시니어 전용 큰글씨 간편이체·안심 송금 서비스 안내',
+          seniorMode: true
+        },
+        younghee: {
+          id: 'younghee',
+          label: '이영희',
+          name: '이영희',
+          role: '직장인 · 급여통장',
+          balance: 487200,
+          transactions: [
+            { icon: '🛒', name: '쿠팡', amount: -55200, bg: 'rgba(255,230,0,0.35)' },
+            { icon: '☕', name: '스타벅스', amount: -6400, bg: 'rgba(25,25,25,0.06)' }
+          ],
+          banner: '💰 이번 달 지출, 괜찮으신가요?<br>일기를 쓰시면 <b>절약·자산관리</b> 맞춤 AI 홈을 추천해 드려요!',
+          diary: '월급날만 기다리는데 이번 달도 통장이 텅텅 비었어요. 충동구매를 줄이고 대출 없이 저축하는 자산 관리 방법을 알고 싶습니다.',
+          defaultEmoji: '💰',
+          emojis: ['😊', '💰', '📉', '😰', '💳', '🛍️', '📊', '✨'],
+          aiRecommend: '<span id="ai-name-slot"></span>님을 위한 AI 추천:<br>직장인 맞춤 저금리 대출·자동저축 적금·AI 지출 분석 리포트 안내',
+          seniorMode: false
+        }
+      };
+
+      var DEPTH_LABELS = {
+        1: '1단계 · 메인 홈',
+        2: '2단계 · 감정 일기 작성',
+        3: '3단계 · AI 개인화 홈 피드'
+      };
+
+      var currentPersona = 'jiyeon';
+      var currentDepth = 1;
+      var isAnimating = false;
+
+      var phoneInner = document.getElementById('phone-inner');
+      var screens = {
+        1: document.getElementById('screen-1'),
+        2: document.getElementById('screen-2'),
+        3: document.getElementById('screen-3')
+      };
+      var depthStatus = document.getElementById('depth-status');
+      var aiCard = document.getElementById('ai-recommend-card');
+      var aiRecommendText = document.getElementById('ai-recommend-text');
+      var diaryInput = document.getElementById('diary-input');
+      var emotionPicker = document.getElementById('emotion-picker');
+      var bannerText = document.getElementById('banner-text');
+      var dots = document.querySelectorAll('.depth-dot');
+      var personaTabs = document.querySelectorAll('.persona-tab');
+
+      function formatMoney(n) {
+        return n.toLocaleString('ko-KR') + '<span class="text-[15px] font-semibold">원</span>';
+      }
+
+      function formatAmount(amount) {
+        var abs = Math.abs(amount).toLocaleString('ko-KR');
+        return '<span class="tx-amount text-[13px] font-semibold text-red-500">-' + abs + '원</span>';
+      }
+
+      function buildTransactionRow(tx) {
+        return (
+          '<li class="flex items-center justify-between">' +
+            '<div class="flex items-center gap-2.5">' +
+              '<span class="w-9 h-9 rounded-xl flex items-center justify-center text-base" style="background:' + tx.bg + ';">' + tx.icon + '</span>' +
+              '<span class="tx-name text-[13px] font-medium" style="color:#191919;">' + tx.name + '</span>' +
+            '</div>' +
+            formatAmount(tx.amount) +
+          '</li>'
+        );
+      }
+
+      function renderTransactions(listId, persona) {
+        var ul = document.getElementById(listId);
+        if (!ul) return;
+        var html = '';
+        for (var i = 0; i < persona.transactions.length; i++) {
+          html += buildTransactionRow(persona.transactions[i]);
+        }
+        ul.innerHTML = html;
+      }
+
+      function renderEmotionPicker(persona) {
+        var html = '';
+        for (var i = 0; i < persona.emojis.length; i++) {
+          var em = persona.emojis[i];
+          var selected = em === persona.defaultEmoji;
+          html += '<button type="button" class="emotion-btn' + (selected ? ' selected' : '') + '" data-emoji="' + em + '" aria-pressed="' + selected + '">' + em + '</button>';
+        }
+        emotionPicker.innerHTML = html;
+        bindEmotionButtons();
+      }
+
+      function bindEmotionButtons() {
+        var buttons = emotionPicker.querySelectorAll('.emotion-btn');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener('click', function () {
+            var all = emotionPicker.querySelectorAll('.emotion-btn');
+            for (var j = 0; j < all.length; j++) {
+              all[j].classList.remove('selected');
+              all[j].setAttribute('aria-pressed', 'false');
+            }
+            this.classList.add('selected');
+            this.setAttribute('aria-pressed', 'true');
+          });
+        }
+      }
+
+      function applyPersona(personaId, options) {
+        options = options || {};
+        var p = PERSONAS[personaId];
+        if (!p) return;
+
+        currentPersona = personaId;
+
+        var greeting1 = document.getElementById('greeting-1');
+        var greeting3 = document.getElementById('greeting-3');
+        var role1 = document.getElementById('role-1');
+
+        if (greeting1) greeting1.textContent = '안녕하세요, ' + p.name + ' 님';
+        if (greeting3) greeting3.textContent = '안녕하세요, ' + p.name + ' 님';
+        if (role1) role1.textContent = p.role;
+
+        document.getElementById('balance-1').innerHTML = formatMoney(p.balance);
+        document.getElementById('balance-3').innerHTML = formatMoney(p.balance);
+
+        renderTransactions('transactions-1', p);
+        renderTransactions('transactions-3', p);
+
+        if (bannerText) bannerText.innerHTML = p.banner;
+
+        if (diaryInput && !options.keepDiary) diaryInput.value = p.diary;
+
+        renderEmotionPicker(p);
+
+        var aiHtml = p.aiRecommend.replace('<span id="ai-name-slot"></span>', p.name);
+        if (aiRecommendText) aiRecommendText.innerHTML = aiHtml;
+
+        if (phoneInner) {
+          if (p.seniorMode) {
+            phoneInner.classList.add('senior-mode');
+          } else {
+            phoneInner.classList.remove('senior-mode');
+          }
+        }
+
+        for (var t = 0; t < personaTabs.length; t++) {
+          var tab = personaTabs[t];
+          var active = tab.getAttribute('data-persona') === personaId;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+
+        if (!options.skipStatus) {
+          depthStatus.textContent = p.label + ' · ' + DEPTH_LABELS[currentDepth] + ' — 탭으로 페르소나를 바꿔 보세요';
+        }
+
+        if (currentDepth === 3 && options.revealAi) {
+          revealAiCard();
+        } else if (currentDepth !== 3) {
+          hideAiCard();
+        }
+      }
+
+      function updateDots(depth) {
+        for (var i = 0; i < dots.length; i++) {
+          var dot = dots[i];
+          var n = parseInt(dot.getAttribute('data-dot'), 10);
+          if (n === depth) {
+            dot.classList.add('active');
+            dot.style.width = '16px';
+            dot.style.backgroundColor = '#191919';
+          } else {
+            dot.classList.remove('active');
+            dot.style.width = '6px';
+            dot.style.backgroundColor = 'rgba(25,25,25,0.2)';
+          }
+        }
+      }
+
+      function hideAiCard() {
+        if (aiCard) aiCard.classList.remove('is-revealed');
+      }
+
+      function revealAiCard() {
+        if (!aiCard) return;
+        hideAiCard();
+        window.setTimeout(function () {
+          aiCard.classList.add('is-revealed');
+        }, 420);
+      }
+
+      function scrollScreenToTop(el) {
+        if (el) el.scrollTop = 0;
+      }
+
+      function goToDepth(target) {
+        if (target === currentDepth || isAnimating) return;
+        if (target < 1 || target > 3) return;
+
+        isAnimating = true;
+        var from = currentDepth;
+        var goingBack = target < from;
+        var outEl = screens[from];
+        var inEl = screens[target];
+
+        if (target !== 3) hideAiCard();
+
+        var allScreens = [screens[1], screens[2], screens[3]];
+        for (var j = 0; j < allScreens.length; j++) {
+          allScreens[j].classList.remove('is-active', 'is-exit-left', 'is-exit-right', 'is-enter-from-left');
+        }
+
+        if (goingBack) inEl.classList.add('is-enter-from-left');
+
+        window.requestAnimationFrame(function () {
+          outEl.classList.remove('is-active');
+          outEl.classList.add(goingBack ? 'is-exit-right' : 'is-exit-left');
+          inEl.classList.add('is-active');
+          if (goingBack) inEl.classList.remove('is-enter-from-left');
+          scrollScreenToTop(inEl);
+
+          window.setTimeout(function () {
+            outEl.classList.remove('is-exit-left', 'is-exit-right');
+            isAnimating = false;
+            if (target === 3) revealAiCard();
+          }, 440);
+        });
+
+        currentDepth = target;
+        var p = PERSONAS[currentPersona];
+        depthStatus.textContent = p.label + ' · ' + DEPTH_LABELS[target] + ' — 탭으로 페르소나를 바꿔 보세요';
+        updateDots(target);
+      }
+
+      document.getElementById('btn-go-diary').addEventListener('click', function () {
+        goToDepth(2);
+      });
+
+      document.getElementById('btn-submit-diary').addEventListener('click', function () {
+        goToDepth(3);
+      });
+
+      var backButtons = document.querySelectorAll('.btn-back');
+      for (var b = 0; b < backButtons.length; b++) {
+        backButtons[b].addEventListener('click', function (e) {
+          e.preventDefault();
+          goToDepth(parseInt(this.getAttribute('data-target'), 10));
+        });
+      }
+
+      for (var t = 0; t < personaTabs.length; t++) {
+        personaTabs[t].addEventListener('click', function () {
+          var id = this.getAttribute('data-persona');
+          if (id === currentPersona) return;
+          hideAiCard();
+          applyPersona(id, { revealAi: currentDepth === 3 });
+        });
+      }
+
+      document.getElementById('guardrail-toggle').addEventListener('click', function () {
+        alert('가드레일 채점표 패널은 다음 단계에서 연결됩니다.');
+      });
+
+      applyPersona('jiyeon', { skipStatus: true });
+      updateDots(1);
+      hideAiCard();
+      depthStatus.textContent = '박지연 · 1단계 메인 홈 — 탭으로 페르소나를 바꿔 보세요';
+    })();
+  </script>
+
+</body>
+</html>

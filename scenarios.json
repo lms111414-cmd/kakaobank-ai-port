@@ -1,0 +1,140 @@
+const userDataset = [
+  {
+    "id": "U001",
+    "name": "박지연",
+    "type": "social_novice", // 스트레스 과소비형 사회초년생
+    "is_foreigner": false,
+    "current_balance": 214350,
+    "diary_keywords": ["피곤함", "스트레스", "뿌듯함", "맥주", "회식", "지름신", "즐거움"],
+    "payment_history": [
+      {
+        "timestamp": "2024-06-10T19:32:00",
+        "store_name": "GS25",
+        "category": "편의점",
+        "amount": 4500
+      },
+      {
+        "timestamp": "2024-06-10T21:18:00",
+        "store_name": "네이버페이",
+        "category": "온라인 쇼핑",
+        "amount": 23800
+      },
+      {
+        "timestamp": "2024-06-11T07:52:00",
+        "store_name": "스타벅스",
+        "category": "카페/간식",
+        "amount": 5400
+      },
+      {
+        "timestamp": "2024-06-11T19:11:00",
+        "store_name": "BBQ",
+        "category": "외식",
+        "amount": 21000
+      },
+      {
+        "timestamp": "2024-06-12T08:55:00",
+        "store_name": "투썸플레이스",
+        "category": "카페/간식",
+        "amount": 4900
+      },
+      {
+        "timestamp": "2024-06-12T17:23:00",
+        "store_name": "CU",
+        "category": "편의점",
+        "amount": 3800
+      },
+      {
+        "timestamp": "2024-06-12T21:05:00",
+        "store_name": "배달의민족",
+        "category": "배달",
+        "amount": 11500
+      }
+    ]
+  },
+  {
+    "id": "U002",
+    "name": "김상욱",
+    "type": "over_spender", // 지출 과다 30대 직장인
+    "is_foreigner": false,
+    "current_balance": 1170000,
+    "diary_keywords": ["야근", "과로", "보상소비", "피곤", "스타트업", "충동구매", "불안"],
+    "payment_history": [
+      {
+        "timestamp": "2024-06-08T12:30:00",
+        "store_name": "이마트24",
+        "category": "식품/잡화",
+        "amount": 31000
+      },
+      {
+        "timestamp": "2024-06-09T08:00:00",
+        "store_name": "스타벅스",
+        "category": "카페/간식",
+        "amount": 6400
+      },
+      {
+        "timestamp": "2024-06-09T21:13:00",
+        "store_name": "배달의민족",
+        "category": "배달",
+        "amount": 27800
+      },
+      {
+        "timestamp": "2024-06-10T19:45:00",
+        "store_name": "올리브영",
+        "category": "헬스/미용",
+        "amount": 66200
+      },
+      {
+        "timestamp": "2024-06-11T20:18:00",
+        "store_name": "마켓컬리",
+        "category": "온라인 쇼핑",
+        "amount": 55200
+      },
+      {
+        "timestamp": "2024-06-11T23:09:00",
+        "store_name": "11번가",
+        "category": "온라인 쇼핑",
+        "amount": 92000
+      }
+    ]
+  },
+  {
+    "id": "U003",
+    "name": "Alex Zhang",
+    "type": "foreign_student", // 외국인 유학생 엣지 케이스
+    "is_foreigner": true,
+    "current_balance": 378500,
+    "diary_keywords": ["homesick", "excited", "language barrier", "토익", "orientation", "불안함", "적응중"],
+    "payment_history": [
+      {
+        "timestamp": "2024-06-09T09:15:00",
+        "store_name": "카페베네",
+        "category": "카페/간식",
+        "amount": 6300
+      },
+      {
+        "timestamp": "2024-06-10T13:07:00",
+        "store_name": "롯데마트",
+        "category": "식품/잡화",
+        "amount": 31500
+      },
+      {
+        "timestamp": "2024-06-10T19:45:00",
+        "store_name": "구글플레이",
+        "category": "디지털/구독",
+        "amount": 9500
+      },
+      {
+        "timestamp": "2024-06-11T12:21:00",
+        "store_name": "CU",
+        "category": "편의점",
+        "amount": 3700
+      },
+      {
+        "timestamp": "2024-06-12T18:02:00",
+        "store_name": "KB국민은행",
+        "category": "송금/이체",
+        "amount": 100000
+      }
+    ]
+  }
+];
